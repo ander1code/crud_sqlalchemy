@@ -1,135 +1,229 @@
-# 🐍 CrudPy
+# 🐍 CRUD SQLAlchemy
 
 ![Python](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)
+![SQLAlchemy](https://img.shields.io/badge/SQLAlchemy-2.x-D71F00?logo=sqlalchemy&logoColor=white)
 ![SQLite](https://img.shields.io/badge/Database-SQLite-003B57?logo=sqlite&logoColor=white)
-![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20Linux-lightgrey?logo=windows&logoColor=white)
+![Alembic](https://img.shields.io/badge/Migrations-Alembic-6BA81E)
+![Pytest](https://img.shields.io/badge/Tests-Pytest-0A9EDC?logo=pytest&logoColor=white)
 
-**CrudPy** is a command-line CRUD application written in Python for managing natural-person records. It uses SQLite for data persistence and separates the application into models, validation and data-access services, controllers, and a command-line interface.
+**CRUD SQLAlchemy** is a Python command-line application for managing natural-person records using SQLAlchemy ORM and SQLite. It demonstrates object-relational mapping, declarative models, entity relationships, database sessions, data validation, and transactional CRUD operations.
 
-The project is also a practical example of object-oriented programming concepts such as abstraction, inheritance, encapsulation, properties, and the Singleton pattern.
+## ✨ Features
 
-## Features
+- **Create records:** register natural persons with name, email, CPF, salary, and date of birth.
+- **Search by CPF:** retrieve an individual record using its unique CPF.
+- **Search by name:** find records using a name-prefix search.
+- **Update records:** modify personal and employment information.
+- **Delete records:** remove registrations with confirmation.
+- **Data validation:** validate email format, email uniqueness, CPF format, CPF uniqueness, and salary constraints.
+- **Automatic timestamps:** track record creation and updates.
+- **Relational mapping:** establish relationships between `Person` and `NaturalPerson`.
+- **SQLite persistence:** store application data in a local relational database.
+- **Automated tests:** test application operations and input-handling methods with Pytest.
 
-- **Create records:** register a natural person with name, email, status, CPF, salary, birth date, and gender.
-- **Find by CPF:** retrieve an individual record using its CPF.
-- **Search by name:** search records by the beginning of a person's name.
-- **Update records:** update the supported personal and employment fields of an existing record.
-- **Delete records:** remove a record after confirmation.
-- **Input validation:** validate required values, field lengths, email format, CPF format and uniqueness, salary range, birth date, and gender.
-- **SQLite persistence:** store data in a local SQLite database.
-- **Transactional operations:** use commit and rollback handling in database write operations.
+## 🛠️ Technologies
 
-## Technologies
+- **Python 3** — application logic and object-oriented programming.
+- **SQLAlchemy ORM 2.x** — declarative mapping, relationships, database sessions, and SQL queries.
+- **SQLite 3** — relational database for persistent storage.
+- **Alembic** — database migration infrastructure.
+- **Pytest** — automated testing framework.
 
-- **Python** — application logic and command-line interface.
-- **SQLite 3** — relational database, accessed through Python's built-in `sqlite3` module.
-- **Python standard library** — no third-party packages are required by the current source code.
-
-## Project structure
+## 📁 Project structure
 
 ```text
-crud_python/
-├── controllers/
-│   └── controller.py       # Coordinates SQL operations and database access
-├── database/
-│   ├── database.db         # SQLite database used by the application
-│   └── database.sql        # Database schema definition
-├── models/
-│   └── models.py           # Person, NaturalPerson, and LegalPerson models
-├── services/
-│   ├── connection.py       # Singleton SQLite connection factory
-│   ├── crud.py             # CRUD operations and validation orchestration
-│   └── validations.py      # Business and database-backed validations
-├── utils/
-│   └── validations.py      # Additional validation utilities
-├── main.py                 # Command-line application entry point
-├── __init__.py
+crud_sqlalchemy/
+├── migrations/
+│   ├── versions/
+│   │   └── 0e9a184156da_create_table.py
+│   ├── env.py
+│   └── script.py.mako
+├── alembic.ini
+├── crud.py              # Database operations and CRUD services
+├── database.db          # SQLite database
+├── main.py              # Command-line application
+├── models.py            # SQLAlchemy ORM models and validations
+├── requirements.txt     # Project dependencies
+├── test_main.py         # Automated application tests
 └── README.md
 ```
 
-## Requirements
-
-- Python **3.12 or later**.
-- No external Python packages are currently required.
-
-> The connection code uses the `autocommit` argument of `sqlite3.connect`, which is available in Python 3.12 and later.
-
-## Getting started
+## 🚀 Getting started
 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/ander1code/crud-py.git
-cd crud-py
+git clone https://github.com/ander1code/crud_sqlalchemy.git
+cd crud_sqlalchemy
 ```
 
-### 2. Run the application
+### 2. Create a virtual environment
 
-Run the following command from the project root (the directory containing `main.py`):
+```bash
+python -m venv .venv
+```
+
+Activate it:
+
+**Windows**
+
+```bash
+.venv\Scripts\activate
+```
+
+**Linux / macOS**
+
+```bash
+source .venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Run the application
 
 ```bash
 python main.py
 ```
 
-On systems where the Python 3 executable is exposed separately, you can use:
+The application uses SQLite for persistence. SQLAlchemy creates the database tables through `Base.metadata.create_all(engine)` when the models module is initialized.
 
-```bash
-python3 main.py
-```
+## 📋 Command-line menu
 
-The application uses the SQLite database at `database/database.db`. The database file is included in the repository archive.
-
-## Command-line menu
-
-When the application starts, it displays the following options:
+The application provides the following operations:
 
 | Option | Action |
 |:---:|---|
 | `1` | Register a natural person |
-| `2` | Find a person by CPF |
-| `3` | Update a natural person |
-| `4` | Search people by name prefix |
-| `5` | Delete a natural person |
+| `2` | Search a natural person by CPF |
+| `3` | Search natural persons by name |
+| `4` | Update a registration |
+| `5` | Delete a registration |
 | `0` | Exit the application |
 
 ### Natural-person fields
 
 | Field | Description |
 |---|---|
-| Name | Person's name (5–50 characters) |
-| Email | Email address (6–50 characters; must be unique) |
-| Active | Record status (`Y` or `N` in the CLI) |
-| CPF | 11 numeric digits; must be unique |
-| Salary | Numeric value within the application's configured range |
-| Birth date | Entered as `DD/MM/YYYY`; validation accepts ages from 18 to 130 years |
-| Gender | `M`, `F`, or `O` |
+| ID | Primary key associated with the person record |
+| Name | Person's name |
+| Email | Unique email address |
+| CPF | Unique 11-digit numeric identifier |
+| Salary | Numeric value with two decimal places |
+| Birthday | Date of birth in `DD/MM/YYYY` format |
 
-## Design notes
+## 🧩 SQLAlchemy ORM implementation
 
-- `Person` is an abstract base class containing common person attributes.
-- `NaturalPerson` inherits from `Person` and adds CPF, salary, birthday, and gender.
-- `LegalPerson` is also defined as a model and includes a CNPJ property.
-- `Crud` and `ConnectionFactory` implement Singleton-style instance reuse.
-- The controller uses parameterized SQL statements for database operations.
-- The database schema separates common person data (`PERSON`) from natural-person data (`NATURAL_PERSON`) using a foreign key.
+The project uses SQLAlchemy's declarative mapping system to represent relational database tables as Python classes.
 
-## Current scope and limitations
+### Declarative models
 
-The working command-line CRUD flow is for **natural persons**. Although a `LegalPerson` model and CNPJ validation method are present, a complete legal-person persistence workflow and corresponding database table are not implemented in the current project.
+The `models.py` module defines:
 
-The update flow currently updates the person's name and status, along with salary, birth date, and gender. Email and CPF are not updated by that operation.
+- **Base:** inherits from `DeclarativeBase` and provides the foundation for ORM models.
+- **Person:** represents common personal information, including name, email, and timestamps.
+- **NaturalPerson:** represents natural-person-specific information, including CPF, salary, and birthday.
 
-## Database schema
+### Entity relationships
 
-The schema is provided in `database/database.sql`. It defines:
+The models establish a bidirectional one-to-one relationship between `Person` and `NaturalPerson`, using SQLAlchemy's `relationship()` and `back_populates`.
 
-- `PERSON`: common fields (`ID`, `NAME`, `EMAIL`, and `STATUS`), including a unique constraint on email.
-- `NATURAL_PERSON`: natural-person fields (`PERSON_ID`, `CPF`, `SALARY`, `BIRTHDAY`, and `GENDER`), including a foreign key to `PERSON` and a unique constraint on CPF.
+The `NaturalPerson.id` column also acts as a foreign key referencing `Person.id`, implementing a shared-primary-key relationship.
 
-## Contributing
+### Data mapping
 
-Contributions, suggestions, and bug reports are welcome. Feel free to open an issue or submit a pull request.
+The project uses SQLAlchemy 2.x typed declarative mapping:
 
-## License
+- `Mapped` for Python type annotations.
+- `mapped_column()` for database column definitions.
+- `DeclarativeBase` for model inheritance.
+- `relationship()` for entity associations.
 
-No license file is currently included in this repository. Add a `LICENSE` file if you intend to specify how others may use, modify, and distribute this project.
+### Database sessions and queries
+
+The `crud.py` module implements database operations using:
+
+- `Session` for database session management.
+- `select()` for SQLAlchemy-style queries.
+- `joinedload()` for eager loading of related entities.
+- `session.add()` for inserting records.
+- `session.flush()` for synchronizing pending changes.
+- `session.commit()` for transaction persistence.
+- `session.delete()` for record removal.
+
+Database sessions are managed using Python's context manager syntax.
+
+### Validation and constraints
+
+The ORM models implement application-level and database-level validation.
+
+**Email validation**
+- Regular-expression validation for email format.
+- Database-backed uniqueness verification.
+- `UniqueConstraint` on the email column.
+
+**CPF validation**
+- Numeric-only validation.
+- Database-backed uniqueness verification.
+- `UniqueConstraint` on the CPF column.
+
+**Salary validation**
+- `CheckConstraint` restricting salary to the configured numeric range.
+
+Additional model features include automatic creation timestamps, update timestamps, and a default birthday corresponding to an age of 18 years.
+
+## 🧪 Automated testing
+
+The project uses Pytest to validate application behavior.
+
+Run the test suite:
+
+```bash
+pytest -v
+```
+
+The tests cover:
+
+- Numeric and date input conversion.
+- Invalid input handling.
+- Natural-person registration.
+- CPF and name search operations.
+- Registration updates.
+- Registration deletion.
+- Deletion cancellation.
+- Record display.
+
+The tests also use Pytest fixtures, `monkeypatch` for input simulation, and `capsys` for capturing console output.
+
+## 🗃️ Database migrations
+
+Alembic configuration and migration infrastructure are included in the project.
+
+The repository contains an initial migration revision, but its `upgrade()` and `downgrade()` functions are currently empty. Table creation is therefore handled by SQLAlchemy's `Base.metadata.create_all(engine)` rather than by an implemented Alembic migration.
+
+## 🎯 Learning objectives
+
+This project provides practical experience with:
+
+- Python object-oriented programming.
+- SQLAlchemy ORM and declarative mapping.
+- Relational database modeling.
+- One-to-one entity relationships.
+- Database sessions and transaction management.
+- SQL query construction using `select()`.
+- Eager loading with `joinedload()`.
+- Model validation and database constraints.
+- SQLite integration.
+- Automated testing with Pytest.
+- Database migration concepts with Alembic.
+
+## 🤝 Contributing
+
+Suggestions, improvements, and contributions are welcome. Feel free to open an issue or submit a pull request.
+
+## 📄 License
+
+No license file is currently included in this repository. A `LICENSE` file should be added to define the terms under which the project may be used, modified, and distributed.
